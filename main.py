@@ -11,7 +11,7 @@ so it can be exercised locally.
 
 import os
 import sys
-from math import gcd
+from math import gcd, isqrt
 
 
 def _small_primes(limit=1000):
@@ -92,6 +92,13 @@ def _pollard_brent(n):
 
 def _factor_into(n, out):
     if n == 1:
+        return
+    # Perfect squares (prime squares especially) split instantly here
+    # instead of sending Pollard's rho after a repeated factor.
+    root = isqrt(n)
+    if root * root == n:
+        _factor_into(root, out)
+        _factor_into(root, out)
         return
     if is_prime(n):
         out[n] = out.get(n, 0) + 1
